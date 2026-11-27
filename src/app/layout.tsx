@@ -35,9 +35,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col bg-[#FAFAFA] text-zinc-900 antialiased selection:bg-amber-500/20 selection:text-amber-900 dark:bg-[#0A0A0A] dark:text-zinc-100 dark:selection:bg-amber-400/20 dark:selection:text-amber-200">
+      <body className="bg-canvas-grid flex min-h-screen flex-col bg-[#F4F4F6] text-zinc-900 antialiased selection:bg-amber-500/20 selection:text-amber-900 dark:bg-[#0E1015] dark:text-zinc-100 dark:selection:bg-amber-400/20 dark:selection:text-amber-200">
         <Navbar />
-        <main className="mx-auto w-full max-w-4xl grow px-4 py-10 sm:px-6 sm:py-14">
+        <main className="mx-auto w-full max-w-7xl grow px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
           {children}
         </main>
         <Footer />
