@@ -1,13 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { POSTS } from '@/data/posts'; // adjust export name if yours is named posts
+import * as postsData from '@/data/posts';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://cybersec-ts-blog.vercel.app';
 
-  const articleUrls = POSTS.map((post) => ({
+  const allPosts =
+    (Object.values(postsData).find((val) => Array.isArray(val)) as
+      | { slug: string }[]
+      | undefined) ?? [];
+
+  const articleUrls: MetadataRoute.Sitemap = allPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
     lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
+    changeFrequency: 'monthly',
     priority: 0.8,
   }));
 
