@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ",/globals.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cybersec-ts-blog.vercel.app"),
