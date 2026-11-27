@@ -69,3 +69,45 @@ pre {
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  html.dark,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #09090b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  article {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  pre,
+  blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  pre {
+    background: #f4f4f6 !important;
+    color: #18181b !important;
+    border: 1px solid #d4d4d8 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+  }
+
+  pre code {
+    color: #18181b !important;
+  }
+}
