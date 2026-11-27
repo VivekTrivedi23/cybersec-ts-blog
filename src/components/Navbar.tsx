@@ -1,112 +1,166 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import CommandPalette from "@/components/CommandPalette";
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+const NAV_LINKS = [
+  { href: '/', label: 'Feed' },
+  { href: '/saved', label: 'Saved' },
+  { href: '/create', label: '+ Publish' },
+  { href: '/about', label: 'About' },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [dark, setDark] = useState(true);
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isLight, setIsLight] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("secvault_theme");
-    const isDark = saved ? saved === "dark" : true;
-    setDark(isDark);
-    document.documentElement.classList.toggle("dark", isDark);
+    const saved = localStorage.getItem('secvault-theme') || localStorage.getItem('theme');
+    if (saved === 'light') {
+      setIsLight(true);
+      document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
+    }
   }, []);
 
+  // Close mobile drawer automatically on route change
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+    setMobileOpen(false);
+  }, [pathname]);
 
   const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    window.localStorage.setItem("secvault_theme", next ? "dark" : "light");
+    const nextLight = !isLight;
+    setIsLight(nextLight);
+    if (nextLight) {
+      document.documentElement.classList.add('light');
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('secvault-theme', 'light');
+      localStorage.setItem('theme', 'light');
+    } else {
+      document.documentElement.classList.remove('light');
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('secvault-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+    }
   };
 
-  const navLinks = [
-    { href: "/", label: "Feed" },
-    { href: "/saved", label: "Saved" },
-    { href: "/create", label: "+ Publish" },
-    { href: "/about", label: "About" },
-  ];
+  const openCommandPalette = () => {
+    setMobileOpen(false);
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })
+    );
+  };
 
   return (
-    <>
-      <nav className="glass-nav sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 dark:border-slate-800/80 dark:bg-[#070B14]/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="group flex items-center gap-3 text-lg font-extrabold tracking-tight">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 font-mono text-sm font-bold text-cyan-600 ring-1 ring-cyan-500/40 transition group-hover:ring-cyan-400 dark:text-cyan-400">
-              &gt;_
-            </span>
-            <div className="flex flex-col">
-              <span className="leading-none text-slate-900 dark:text-white">
-                SecVault<span className="text-cyan-600 dark:text-cyan-400">.ts</span>
-              </span>
-              <span className="mt-0.5 hidden font-mono text-[10px] font-medium tracking-widest text-slate-400 sm:inline">
-                INFRA // APPSEC // DFIR
-              </span>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-1 sm:gap-1.5">
-            {navLinks.map((link) => {
-              const isActive =
-                link.href === "/"
-                  ? pathname === "/" || pathname.startsWith("/blog/")
-                  : pathname === link.href;
-
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={[
-                    "rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all sm:px-3",
-                    isActive
-                      ? "bg-cyan-500/15 text-cyan-700 ring-1 ring-cyan-500/30 dark:text-cyan-300"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-white",
-                  ].join(" ")}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-
-            <button
-              onClick={() => setPaletteOpen(true)}
-              title="Quick Search (Ctrl + K)"
-              className="ml-1 hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-100/80 px-2.5 py-1.5 font-mono text-xs text-slate-600 transition hover:border-cyan-500/40 hover:text-slate-900 md:inline-flex dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400 dark:hover:text-cyan-300"
-            >
-              <span>Search</span>
-              <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-300">
-                Ctrl K
-              </kbd>
-            </button>
-
-            <button
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              title="Switch Dark / Light Theme"
-              className="ml-1 rounded-lg border border-slate-200 bg-white/70 px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-cyan-500/40 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              {dark ? "☀ Light" : "☾ Dark"}
-            </button>
+    <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        {/* Brand */}
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 font-mono text-sm font-bold">
+            &gt;_
           </div>
-        </div>
-      </nav>
+          <div className="truncate">
+            <span className="font-mono text-base sm:text-lg font-bold tracking-tight text-slate-100">
+              SecVault<span className="text-cyan-400">.ts</span>
+            </span>
+            <p className="hidden sm:block font-mono text-[10px] tracking-widest text-slate-400">
+              INFRA // APPSEC // DFIR
+            </p>
+          </div>
+        </Link>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-    </>
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1">
+          {NAV_LINKS.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                    : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls (Mobile + Desktop) */}
+        <div className="flex items-center gap-2">
+          {/* Search Trigger */}
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Search articles"
+            className="flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 text-xs text-slate-300 hover:border-cyan-500/50 hover:text-white transition-colors"
+          >
+            <svg className="h-4 w-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <span className="hidden sm:inline">Search</span>
+            <kbd className="hidden lg:inline rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+              Ctrl K
+            </kbd>
+          </button>
+
+          {/* Theme Toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="rounded-lg border border-slate-700/80 bg-slate-900/90 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-cyan-500/50 hover:text-white transition-colors"
+          >
+            {isLight ? 'Dark' : 'Light'}
+          </button>
+
+          {/* Mobile Hamburger Button */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            className="flex md:hidden items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/90 p-1.5 text-slate-200 hover:border-cyan-500/50"
+          >
+            {mobileOpen ? (
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown Drawer */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-slate-800/80 bg-slate-950/95 px-4 py-3 space-y-1.5">
+          {NAV_LINKS.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </header>
   );
 }
