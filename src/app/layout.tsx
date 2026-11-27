@@ -1,33 +1,43 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import "./globals.css";
+import ",/globals.css";
 
 export const metadata: Metadata = {
-  title: "SecVault.ts | Cybersecurity & Engineering Blog",
+  metadataBase: new URL("https://cybersec-ts-blog.vercel.app"),
+  title: {
+    default: "SecVault.ts — Security Research & Systems Engineering",
+    template: "%s — SecVault.ts",
+  },
   description:
-    "Dynamic TypeScript blog covering Digital Forensics, AI Security, Cryptography, Ethical Hacking, and Full-Stack Engineering.",
+    "Technical writeups on Digital Forensics, AI Security, Post-Quantum Cryptography, and Systems Engineering.",
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": "/feed.xml",
+    },
+  },
+  openGraph: {
+    title: "SecVault.ts — Security Research & Systems Engineering",
+    description:
+      "Technical writeups on Digital Forensics, AI Security, Post-Quantum Cryptography, and Systems Engineering.",
+    url: "https://cybersec-ts-blog.vercel.app",
+    siteName: "SecVault.ts",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode;
-}) {
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
-    <html lang="en" className="dark">
-      <body className="relative flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased transition-colors duration-300 dark:bg-[#070B14] dark:text-slate-100">
-        {/* Ambient top lighting */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-        >
-          <div className="absolute -top-40 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[120px] dark:bg-cyan-500/15" />
-          <div className="absolute top-1/3 -right-32 h-[340px] w-[340px] rounded-full bg-indigo-500/10 blur-[110px] dark:bg-indigo-600/10" />
-        </div>
-
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body className="flex min-h-screen flex-col bg-[#FAFAFA] text-zinc-900 antialiased selection:bg-amber-500/20 selection:text-amber-900 dark:bg-[#0A0A0A] dark:text-zinc-100 dark:selection:bg-amber-400/20 dark:selection:text-amber-200">
         <Navbar />
-        <main className="mx-auto w-full max-w-6xl flex-grow px-4 py-8 sm:px-6 sm:py-11">
+        <main className="mx-auto w-full max-w-4xl grow px-4 py-10 sm:px-6 sm:py-14">
           {children}
         </main>
         <Footer />

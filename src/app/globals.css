@@ -3,70 +3,40 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --grid-color: rgba(15, 23, 42, 0.045);
-  }
-
-  .dark {
-    --grid-color: rgba(56, 189, 248, 0.055);
-  }
-
   html {
     scroll-behavior: smooth;
+    max-width: 100vw;
+    overflow-x: hidden;
   }
 
   body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-image:
-      linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-    background-size: 36px 36px;
-    background-position: center top;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  code,
-  pre {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  }
-
-  ::selection {
-    background-color: rgba(6, 182, 212, 0.28);
-    color: inherit;
+  /* Wrap long inline hashes, commands, and URLs cleanly on mobile */
+  p code,
+  li code,
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
   }
 }
 
-@layer components {
-  .glass-nav {
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-  }
-
-  .cyber-card {
-    position: relative;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.22s ease,
-      box-shadow 0.22s ease;
-  }
-
-  .dark .cyber-card {
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-      0 10px 30px -15px rgba(2, 6, 23, 0.8);
-  }
-
-  .cyber-card:hover {
-    transform: translateY(-3px);
-  }
-
-  .dark .cyber-card:hover {
-    box-shadow: inset 0 1px 0 0 rgba(34, 211, 238, 0.25),
-      0 18px 38px -15px rgba(6, 182, 212, 0.18);
-  }
+/* Keep technical code blocks scrollable inside mobile containers */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* Custom sleek scrollbar */
+/* Minimal, understated scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -74,10 +44,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.35);
-  border-radius: 9999px;
+  background: #3f3f46;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(6, 182, 212, 0.6);
+  background: #52525b;
 }
