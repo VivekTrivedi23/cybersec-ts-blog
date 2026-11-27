@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BlogPost } from "@/types/blog";
 import { getAllPosts } from "@/lib/storage";
 
 interface CommandPaletteProps {
@@ -28,20 +27,18 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [posts, setPosts] = useState<BlogPost[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (open) {
-      setPosts(getAllPosts());
-      setQuery("");
-      setActiveIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
+      const timer = setTimeout(() => inputRef.current?.focus(), 20);
+      return () => clearTimeout(timer);
     }
   }, [open]);
 
   if (!open) return null;
 
+  const posts = getAllPosts();
   const q = query.trim().toLowerCase();
 
   const matchingActions = QUICK_ACTIONS.filter(
@@ -72,14 +69,20 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
     })),
   ];
 
-  const handleSelect = (href: string) => {
+  const handleClose = () => {
+    setQuery("");
+    setActiveIndex(0);
     onClose();
+  };
+
+  const handleSelect = (href: string) => {
+    handleClose();
     router.push(href);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
-      onClose();
+      handleClose();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((prev) => (combinedItems.length ? (prev + 1) % combinedItems.length : 0));
@@ -96,16 +99,16 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   return (
     <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/70 px-4 pt-20 backdrop-blur-sm"
+      onClick={handleClose}
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-20 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-cyan-500/30 dark:bg-slate-900"
+        className="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-slate-700/90 dark:bg-[#151821]"
       >
-        <div className="flex items-center border-b border-slate-200 px-4 dark:border-slate-800">
-          <span className="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400">
+        <div className="flex items-center border-b border-zinc-200 px-4 dark:border-slate-800">
+          <span className="font-mono text-sm font-bold text-amber-600 dark:text-amber-400">
             &gt;_
           </span>
           <input
@@ -117,11 +120,12 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
               setActiveIndex(0);
             }}
             placeholder="Search writeups, tags (#PQC, #DFIR), or pages..."
-            className="w-full bg-transparent px-3 py-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-white"
+            className="w-full bg-transparent px-3 py-3.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none dark:text-white"
           />
           <button
-            onClick={onClose}
-            className="rounded border border-slate-200 px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400"
+            type="button"
+            onClick={handleClose}
+            className="rounded border border-zinc-200 px-2 py-0.5 font-mono text-[11px] text-zinc-500 hover:text-zinc-900 dark:border-slate-700 dark:text-slate-400 dark:hover:text-white"
           >
             ESC
           </button>
@@ -129,7 +133,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
         <div className="max-h-80 overflow-y-auto p-2">
           {combinedItems.length === 0 ? (
-            <div className="py-10 text-center font-mono text-xs text-slate-500">
+            <div className="py-10 text-center font-mono text-xs text-zinc-500 dark:text-slate-400">
               NO_MATCHING_RECORDS_FOUND
             </div>
           ) : (
@@ -138,23 +142,24 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
               return (
                 <button
                   key={item.key}
+                  type="button"
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => handleSelect(item.href)}
                   className={[
-                    "flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition",
+                    "flex w-full items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-left transition",
                     active
-                      ? "bg-cyan-500/15 text-cyan-800 dark:text-cyan-200"
-                      : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70",
+                      ? "bg-amber-500/15 text-zinc-950 dark:text-amber-200"
+                      : "text-zinc-700 hover:bg-zinc-100 dark:text-slate-300 dark:hover:bg-slate-800/50",
                   ].join(" ")}
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{item.title}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 font-mono text-[11px]">
-                    <span className="rounded bg-slate-200/80 px-2 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-cyan-300">
+                    <span className="rounded bg-zinc-200/80 px-2 py-0.5 text-zinc-700 dark:bg-[#1E2330] dark:text-amber-300">
                       {item.badge}
                     </span>
-                    <span className="text-slate-400">{item.meta}</span>
+                    <span className="text-zinc-400 dark:text-slate-400">{item.meta}</span>
                   </div>
                 </button>
               );
@@ -162,9 +167,9 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2 font-mono text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-950/80">
-          <span>↑↓ Navigate • Enter Open</span>
-          <span>SecVault Command Index</span>
+        <div className="flex items-center justify-between border-t border-zinc-200/80 bg-zinc-50 px-4 py-2 font-mono text-[11px] text-zinc-500 dark:border-slate-800 dark:bg-[#11131A] dark:text-slate-400">
+          <span>↑↓ Navigate · Enter Open</span>
+          <span>SecVault.ts Index</span>
         </div>
       </div>
     </div>

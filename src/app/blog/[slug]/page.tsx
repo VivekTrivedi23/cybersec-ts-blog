@@ -42,7 +42,7 @@ export default function BlogPostPage() {
 
     const others = getAllPosts()
       .filter((p) => p.slug !== slug)
-      .slice(0, 2);
+      .slice(0, 3);
     setRelatedPosts(others);
   }, [slug]);
 
@@ -92,246 +92,340 @@ export default function BlogPostPage() {
     setCommentText("");
   };
 
+  const difficultyBadge = (level: BlogPost["difficulty"]) => {
+    if (level === "Advanced") {
+      return "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400";
+    }
+    if (level === "Intermediate") {
+      return "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+    }
+    return "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+  };
+
   if (post === undefined) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white/90 p-10 text-center font-mono text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-        Decrypting article...
+      <div className="rounded-xl border border-zinc-200/90 bg-white p-12 text-center font-mono text-xs text-zinc-500 dark:border-slate-800 dark:bg-[#151821] dark:text-slate-400">
+        LOADING_WRITEUP...
       </div>
     );
   }
 
   if (post === null) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-mono text-2xl font-bold text-rose-500">404 // POST_NOT_FOUND</h1>
-        <p className="mt-2 text-slate-600 dark:text-slate-400">
+      <div className="rounded-xl border border-zinc-200/90 bg-white p-12 text-center dark:border-slate-800 dark:bg-[#151821]">
+        <h1 className="font-mono text-xl font-bold text-rose-600 dark:text-rose-400">
+          404 // WRITEUP_NOT_FOUND
+        </h1>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-slate-400">
           The requested article slug does not exist in the repository.
         </p>
         <Link
           href="/"
-          className="mt-6 inline-block rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-cyan-400"
+          className="mt-6 inline-block rounded-md bg-amber-500 px-5 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-amber-400"
         >
-          ← Return to Feed
+          ← Return to Index
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      {/* Reading progress bar */}
-      <div className="fixed left-0 top-16 z-30 h-1 w-full bg-transparent">
+    <div>
+      {/* Crisp hairline reading progress bar */}
+      <div className="fixed left-0 top-[57px] z-30 h-[2px] w-full bg-transparent">
         <div
-          className="h-full bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.8)] transition-all duration-150"
+          className="h-full bg-amber-500 transition-all duration-150"
           style={{ width: progress + "%" }}
         />
       </div>
 
-      <article className="rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-xl sm:p-11 dark:border-slate-800/90 dark:bg-slate-900/90">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link
-            href="/"
-            className="inline-flex items-center text-sm font-semibold text-cyan-600 hover:underline dark:text-cyan-400"
-          >
-            ← Back to all articles
-          </Link>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Main 8-Column Article & Discussion */}
+        <div className="space-y-8 lg:col-span-8">
+          <article className="rounded-xl border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-10 dark:border-slate-800 dark:bg-[#151821] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Link
+                href="/"
+                className="inline-flex items-center font-mono text-xs font-medium text-amber-600 hover:underline dark:text-amber-400"
+              >
+                ← Back to Index
+              </Link>
 
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-500 dark:bg-slate-950 dark:text-slate-400">
-            /blog/{post.slug}
-          </span>
-        </div>
-
-        <header className="mt-6 border-b border-slate-100 pb-7 dark:border-slate-800">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <span className="rounded-md bg-cyan-500/15 px-2.5 py-1 font-semibold text-cyan-700 dark:text-cyan-300">
-              {post.category}
-            </span>
-            <span className="rounded-md bg-slate-100 px-2.5 py-1 font-mono font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              {post.difficulty}
-            </span>
-            <span className="text-slate-500 dark:text-slate-400">{post.date}</span>
-            <span className="text-slate-400">•</span>
-            <span className="text-slate-500 dark:text-slate-400">{post.readTime}</span>
-          </div>
-
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-            {post.title}
-          </h1>
-
-          {/* Executive Brief Callout */}
-          <blockquote className="mt-5 rounded-r-xl border-l-4 border-cyan-500 bg-slate-50 px-4 py-3.5 text-sm leading-relaxed text-slate-700 sm:text-base dark:bg-slate-950/80 dark:text-slate-300">
-            {post.excerpt}
-          </blockquote>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-sm text-slate-500 dark:text-slate-400">
-              Author:{" "}
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
-                {post.author}
+              <span className="rounded border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[11px] text-zinc-500 dark:border-slate-800 dark:bg-[#11131A] dark:text-slate-400">
+                /blog/{post.slug}
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-cyan-300"
-                >
-                  #{tag}
+            <header className="mt-6 border-b border-zinc-200/80 pb-7 dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <span className="rounded bg-amber-500/10 px-2.5 py-0.5 font-mono font-semibold text-amber-700 dark:text-amber-400">
+                  {post.category}
                 </span>
+                <span
+                  className={[
+                    "rounded border px-2 py-0.5 font-mono text-[11px]",
+                    difficultyBadge(post.difficulty),
+                  ].join(" ")}
+                >
+                  {post.difficulty}
+                </span>
+                <span className="font-mono text-zinc-500 dark:text-slate-400">{post.date}</span>
+                <span className="text-zinc-300 dark:text-slate-700">•</span>
+                <span className="font-mono text-zinc-500 dark:text-slate-400">{post.readTime}</span>
+              </div>
+
+              <h1 className="mt-4 text-2xl font-bold leading-tight tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+                {post.title}
+              </h1>
+
+              {/* Executive Brief Callout */}
+              <blockquote className="mt-6 rounded-r-lg border-l-2 border-amber-500 bg-zinc-50/90 px-4 py-3.5 text-sm leading-relaxed text-zinc-700 sm:text-base dark:bg-[#11131A] dark:text-slate-300">
+                {post.excerpt}
+              </blockquote>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="font-mono text-xs text-zinc-500 dark:text-slate-400">
+                  Author:{" "}
+                  <span className="font-semibold text-zinc-900 dark:text-white">
+                    {post.author}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded bg-zinc-100 px-2.5 py-0.5 font-mono text-xs text-zinc-600 dark:bg-[#1B1F2B] dark:text-slate-300"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </header>
+
+            <div className="mt-8 space-y-5 text-[15px] leading-7 text-zinc-700 sm:text-base sm:leading-8 dark:text-slate-300">
+              {post.content.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
               ))}
             </div>
-          </div>
-        </header>
 
-        <div className="mt-8 space-y-5 text-base leading-8 text-slate-700 dark:text-slate-300">
-          {post.content.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </div>
-
-        {post.codeSnippet && (
-          <div className="mt-9 overflow-hidden rounded-2xl border border-slate-800 bg-[#050811] text-slate-100 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/90 px-4 py-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                <span className="ml-2 font-mono text-slate-300">
-                  {post.codeSnippet.filename}
-                </span>
-                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] uppercase text-cyan-300">
-                  {post.codeSnippet.language}
-                </span>
-              </div>
-              <button
-                onClick={() => handleCopyCode(post.codeSnippet!.code)}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 font-mono text-[11px] text-cyan-300 transition hover:border-cyan-500/50 hover:bg-slate-700"
-              >
-                {copiedCode ? "✓ Copied" : "Copy Code"}
-              </button>
-            </div>
-            <pre className="overflow-x-auto p-5 text-xs leading-relaxed text-emerald-300 sm:text-sm">
-              <code>{post.codeSnippet.code}</code>
-            </pre>
-          </div>
-        )}
-
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6 dark:border-slate-800">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={handleLike}
-              className={[
-                "rounded-xl px-4 py-2 text-sm font-bold transition",
-                hasLiked
-                  ? "bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25"
-                  : "bg-slate-100 text-slate-800 hover:bg-cyan-500/20 dark:bg-slate-800 dark:text-slate-200",
-              ].join(" ")}
-            >
-              ▲ Upvote ({likes})
-            </button>
-
-            <button
-              onClick={handleBookmark}
-              className={[
-                "rounded-xl border px-4 py-2 text-sm font-semibold transition",
-                saved
-                  ? "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-300"
-                  : "border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800",
-              ].join(" ")}
-            >
-              {saved ? "★ Bookmarked" : "☆ Bookmark"}
-            </button>
-
-            <button
-              onClick={handleCopyLink}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              {copiedLink ? "✓ Link Copied" : "Share Link"}
-            </button>
-          </div>
-
-          <Link
-            href="/create"
-            className="text-sm font-semibold text-cyan-600 hover:underline dark:text-cyan-400"
-          >
-            + Write a response post
-          </Link>
-        </div>
-      </article>
-
-      {/* Discussion Section */}
-      <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white/95 p-6 shadow-sm sm:p-8 dark:border-slate-800/90 dark:bg-slate-900/85">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-          Discussion ({comments.length})
-        </h2>
-
-        <form onSubmit={handleCommentSubmit} className="mt-4 space-y-3">
-          <input
-            type="text"
-            placeholder="Your name or handle (optional)"
-            value={commentAuthor}
-            onChange={(e) => setCommentAuthor(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm focus:border-cyan-500 focus:outline-none sm:w-72 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-          />
-          <textarea
-            required
-            rows={3}
-            placeholder="Share a technical note, question, or observation on this post..."
-            value={commentText}
-            onChange={(e) => setCommentText(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm focus:border-cyan-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-          />
-          <button
-            type="submit"
-            className="rounded-xl bg-cyan-500 px-5 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-400"
-          >
-            Post Comment
-          </button>
-        </form>
-
-        {comments.length > 0 && (
-          <div className="mt-6 space-y-4 border-t border-slate-100 pt-6 dark:border-slate-800">
-            {comments.map((c) => (
-              <div
-                key={c.id}
-                className="rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/80"
-              >
-                <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span className="font-bold text-slate-800 dark:text-cyan-300">{c.author}</span>
-                  <span>{c.createdAt}</span>
+            {post.codeSnippet && (
+              <div className="mt-9 overflow-hidden rounded-xl border border-slate-800 bg-[#0B0D12] text-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#11131A] px-4 py-2.5 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
+                    <span className="ml-2 font-mono text-slate-300">
+                      {post.codeSnippet.filename}
+                    </span>
+                    <span className="rounded bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase text-amber-400">
+                      {post.codeSnippet.language}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCode(post.codeSnippet!.code)}
+                    className="rounded border border-slate-700 bg-[#181C27] px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:border-amber-400/50 hover:text-amber-300"
+                  >
+                    {copiedCode ? "✓ Copied" : "Copy Code"}
+                  </button>
                 </div>
-                <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300">{c.text}</p>
+                <pre className="overflow-x-auto p-5 text-xs leading-relaxed text-emerald-300 sm:text-sm">
+                  <code>{post.codeSnippet.code}</code>
+                </pre>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            )}
 
-      {relatedPosts.length > 0 && (
-        <section className="mt-10">
-          <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
-            Continue Reading
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {relatedPosts.map((item) => (
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200/80 pt-6 dark:border-slate-800">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  className={[
+                    "rounded-md px-4 py-2 font-mono text-xs font-bold transition",
+                    hasLiked
+                      ? "bg-amber-500 text-zinc-950"
+                      : "border border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-amber-500/50 dark:border-slate-700 dark:bg-[#1B1F2B] dark:text-slate-200 dark:hover:border-amber-400/50",
+                  ].join(" ")}
+                >
+                  ▲ Upvote ({likes})
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleBookmark}
+                  className={[
+                    "rounded-md border px-4 py-2 font-mono text-xs font-semibold transition",
+                    saved
+                      ? "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      : "border-zinc-200 text-zinc-700 hover:border-zinc-400 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500",
+                  ].join(" ")}
+                >
+                  {saved ? "★ Saved" : "☆ Save"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="rounded-md border border-zinc-200 px-4 py-2 font-mono text-xs font-semibold text-zinc-700 transition hover:border-zinc-400 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500"
+                >
+                  {copiedLink ? "✓ Link Copied" : "Share Link"}
+                </button>
+              </div>
+
               <Link
-                key={item.slug}
-                href={"/blog/" + item.slug}
-                className="cyber-card rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm hover:border-cyan-500/50 dark:border-slate-800 dark:bg-slate-900/80"
+                href="/create"
+                className="font-mono text-xs font-semibold text-amber-600 hover:underline dark:text-amber-400"
               >
-                <span className="text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-                  {item.category}
-                </span>
-                <h3 className="mt-1 font-bold text-slate-900 dark:text-white">{item.title}</h3>
-                <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
-                  {item.excerpt}
-                </p>
+                + Write a response post
               </Link>
-            ))}
+            </div>
+          </article>
+
+          {/* Discussion Section */}
+          <section className="rounded-xl border border-zinc-200/90 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-[#151821]">
+            <h2 className="text-base font-bold text-zinc-950 dark:text-white">
+              Peer Notes &amp; Discussion ({comments.length})
+            </h2>
+
+            <form onSubmit={handleCommentSubmit} className="mt-4 space-y-3">
+              <input
+                type="text"
+                placeholder="Your name or handle (optional)"
+                value={commentAuthor}
+                onChange={(e) => setCommentAuthor(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-amber-500 focus:outline-none sm:w-72 dark:border-slate-700 dark:bg-[#0E1015] dark:text-white dark:focus:border-amber-400"
+              />
+              <textarea
+                required
+                rows={3}
+                placeholder="Share a technical note, question, or observation on this writeup..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                className="w-full rounded-md border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-[#0E1015] dark:text-white dark:focus:border-amber-400"
+              />
+              <button
+                type="submit"
+                className="rounded-md bg-amber-500 px-5 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400"
+              >
+                Post Note
+              </button>
+            </form>
+
+            {comments.length > 0 && (
+              <div className="mt-6 space-y-3 border-t border-zinc-200/80 pt-6 dark:border-slate-800">
+                {comments.map((c) => (
+                  <div
+                    key={c.id}
+                    className="rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-4 dark:border-slate-800 dark:bg-[#11131A]"
+                  >
+                    <div className="flex items-center justify-between font-mono text-xs text-zinc-500 dark:text-slate-400">
+                      <span className="font-semibold text-amber-600 dark:text-amber-400">
+                        {c.author}
+                      </span>
+                      <span>{c.createdAt}</span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-zinc-700 dark:text-slate-300">{c.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right 4-Column Sticky Dossier & Related Writeups */}
+        <aside className="space-y-6 lg:col-span-4">
+          <div className="space-y-6 lg:sticky lg:top-24">
+            <div className="rounded-xl border border-zinc-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#151821]">
+              <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3 font-mono text-xs dark:border-slate-800">
+                <span className="uppercase tracking-wider text-zinc-500 dark:text-slate-400">
+                  Document Metadata
+                </span>
+                <span className="text-amber-600 dark:text-amber-400">VERIFIED</span>
+              </div>
+
+              <dl className="mt-4 space-y-3 font-mono text-xs">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500 dark:text-slate-400">Author</dt>
+                  <dd className="font-semibold text-zinc-900 dark:text-white">{post.author}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500 dark:text-slate-400">Published</dt>
+                  <dd className="text-zinc-800 dark:text-slate-200">{post.date}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500 dark:text-slate-400">Domain</dt>
+                  <dd className="text-zinc-800 dark:text-slate-200">{post.category}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500 dark:text-slate-400">Complexity</dt>
+                  <dd className="text-zinc-800 dark:text-slate-200">{post.difficulty}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500 dark:text-slate-400">Read Time</dt>
+                  <dd className="text-zinc-800 dark:text-slate-200">{post.readTime}</dd>
+                </div>
+              </dl>
+
+              <div className="mt-5 grid grid-cols-2 gap-2 border-t border-zinc-200/80 pt-4 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  className={[
+                    "rounded-md py-2 font-mono text-xs font-bold transition",
+                    hasLiked
+                      ? "bg-amber-500 text-zinc-950"
+                      : "border border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-amber-500/50 dark:border-slate-700 dark:bg-[#1B1F2B] dark:text-slate-200",
+                  ].join(" ")}
+                >
+                  ▲ {likes}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBookmark}
+                  className={[
+                    "rounded-md border py-2 font-mono text-xs font-semibold transition",
+                    saved
+                      ? "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      : "border-zinc-200 text-zinc-700 hover:border-zinc-400 dark:border-slate-700 dark:text-slate-300",
+                  ].join(" ")}
+                >
+                  {saved ? "★ Saved" : "☆ Save"}
+                </button>
+              </div>
+            </div>
+
+            {relatedPosts.length > 0 && (
+              <div className="rounded-xl border border-zinc-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#151821]">
+                <h2 className="border-b border-zinc-200/80 pb-3 font-mono text-xs uppercase tracking-wider text-zinc-500 dark:border-slate-800 dark:text-slate-400">
+                  Related Writeups
+                </h2>
+                <div className="mt-4 space-y-3">
+                  {relatedPosts.map((item) => (
+                    <Link
+                      key={item.slug}
+                      href={"/blog/" + item.slug}
+                      className="group block rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3.5 transition hover:border-amber-500/50 dark:border-slate-800 dark:bg-[#11131A] dark:hover:border-amber-400/50"
+                    >
+                      <span className="font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                        {item.category}
+                      </span>
+                      <h3 className="mt-1 text-sm font-bold leading-snug text-zinc-900 transition-colors group-hover:text-amber-600 dark:text-white dark:group-hover:text-amber-400">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs text-zinc-600 dark:text-slate-400">
+                        {item.excerpt}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </section>
-      )}
+        </aside>
+      </div>
     </div>
   );
 }
